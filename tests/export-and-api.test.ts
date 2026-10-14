@@ -27,6 +27,20 @@ describe("paginate", () => {
     expect(page.items).toHaveLength(50);
   });
 
+  it("returns every item exactly once across pages, including the last", () => {
+    expect(paginate(items, 3, 50).items).toEqual(Array.from({ length: 20 }, (_, index) => index + 101));
+    expect(paginate(items, 1, 200).items).toEqual(items);
+    for (const pageSize of [1, 7, 50, 119, 200]) {
+      const seen: number[] = [];
+      for (let page = 1; (page - 1) * pageSize < items.length; page += 1) {
+        const result = paginate(items, page, pageSize);
+        expect(result.total).toBe(items.length);
+        seen.push(...result.items);
+      }
+      expect(seen).toEqual(items);
+    }
+  });
+
   it("rejects invalid page parameters", () => {
     expect(() => paginate(items, 0, 50)).toThrow(RangeError);
     expect(() => paginate(items, 1, 500)).toThrow(RangeError);
